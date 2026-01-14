@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 
-# This script builds the CodeLanguagesContainer.xcframework
+# This script builds the CodeLanguagesContainer.xcframework for macOS and iOS
 #
 # Just call it from the root of the project
 # $ ./build_framework.sh
@@ -9,6 +9,7 @@
 # $ ./build_framework.sh --debug
 #
 # Created by: Lukas Pistrol on 29.10.2022
+# Updated: Added iOS support
 
 # convenience function to print a status message in green
 status () {
@@ -29,8 +30,39 @@ fi
 # Set pipefail to make sure that the script fails if any of the commands fail
 set -euo pipefail
 
-# build the framework project `CodeLanguages-Container`
-status "Clean Building CodeLanguages-Container.xcodeproj..."
+# set path variables
+PRODUCTS_PATH="$PWD/DerivedData/Build/Products/Release"
+OUTPUT_PATH="CodeLanguagesContainer.xcframework"
+
+# remove previous generated files
+rm -rf "$OUTPUT_PATH" 2>/dev/null || true
+rm -f "$OUTPUT_PATH".zip 2>/dev/null || true
+status "Removed previous generated files!"
+
+# Function to patch tree-sitter-properties Package.swift to include scanner.c
+patch_tree_sitter_properties() {
+    local derived_path="$1"
+    local props_pkg="$derived_path/SourcePackages/checkouts/tree-sitter-properties/Package.swift"
+    if [ -f "$props_pkg" ]; then
+        # Replace the dynamic file check with a static sources list
+        sed -i '' 's/var sources = \["src\/parser.c"\]/var sources = ["src\/parser.c", "src\/scanner.c"]/' "$props_pkg"
+        sed -i '' '/if FileManager.default.fileExists/,/}/d' "$props_pkg"
+        status "Patched tree-sitter-properties in $derived_path"
+    fi
+}
+
+# Build for macOS
+status "Building for macOS..."
+# First resolve packages
+xcodebuild \
+    -project CodeLanguages-Container/CodeLanguages-Container.xcodeproj \
+    -scheme CodeLanguages-Container \
+    -destination "platform=macOS" \
+    -derivedDataPath DerivedData \
+    $QUIET_FLAG -resolvePackageDependencies &> $QUIET_OUTPUT
+# Patch tree-sitter-properties
+patch_tree_sitter_properties "$PWD/DerivedData"
+# Then build
 xcodebuild \
     -project CodeLanguages-Container/CodeLanguages-Container.xcodeproj \
     -scheme CodeLanguages-Container \
@@ -39,25 +71,76 @@ xcodebuild \
     -configuration Release \
     ARCHS="arm64 x86_64" \
     ONLY_ACTIVE_ARCH=NO \
-    $QUIET_FLAG clean build &> $QUIET_OUTPUT
-status "Build complete!"
+    BUILD_LIBRARY_FOR_DISTRIBUTION=YES \
+    $QUIET_FLAG build &> $QUIET_OUTPUT
+status "macOS build complete!"
 
-# set path variables
-PRODUCTS_PATH="$PWD/DerivedData/Build/Products/Release"
-FRAMEWORK_PATH="$PRODUCTS_PATH/CodeLanguages_Container.framework"
-OUTPUT_PATH="CodeLanguagesContainer.xcframework"
+# Build for iOS device
+status "Building for iOS device..."
+# First resolve packages
+xcodebuild \
+    -project CodeLanguages-Container/CodeLanguages-Container.xcodeproj \
+    -scheme CodeLanguages-Container \
+    -destination "generic/platform=iOS" \
+    -derivedDataPath DerivedData-iOS \
+    $QUIET_FLAG -resolvePackageDependencies &> $QUIET_OUTPUT
+# Patch tree-sitter-properties
+patch_tree_sitter_properties "$PWD/DerivedData-iOS"
+# Then build
+xcodebuild \
+    -project CodeLanguages-Container/CodeLanguages-Container.xcodeproj \
+    -scheme CodeLanguages-Container \
+    -destination "generic/platform=iOS" \
+    -derivedDataPath DerivedData-iOS \
+    -configuration Release \
+    ARCHS="arm64" \
+    ONLY_ACTIVE_ARCH=NO \
+    BUILD_LIBRARY_FOR_DISTRIBUTION=YES \
+    SUPPORTS_MACCATALYST=NO \
+    $QUIET_FLAG build &> $QUIET_OUTPUT
+status "iOS device build complete!"
 
-# remove previous generated files
-rm -rf "$OUTPUT_PATH"
-rm "$OUTPUT_PATH".zip
-status "Removed previous generated files!"
+# Build for iOS Simulator
+status "Building for iOS Simulator..."
+# First resolve packages
+xcodebuild \
+    -project CodeLanguages-Container/CodeLanguages-Container.xcodeproj \
+    -scheme CodeLanguages-Container \
+    -destination "generic/platform=iOS Simulator" \
+    -derivedDataPath DerivedData-Sim \
+    $QUIET_FLAG -resolvePackageDependencies &> $QUIET_OUTPUT
+# Patch tree-sitter-properties
+patch_tree_sitter_properties "$PWD/DerivedData-Sim"
+# Then build
+xcodebuild \
+    -project CodeLanguages-Container/CodeLanguages-Container.xcodeproj \
+    -scheme CodeLanguages-Container \
+    -destination "generic/platform=iOS Simulator" \
+    -derivedDataPath DerivedData-Sim \
+    -configuration Release \
+    ARCHS="arm64 x86_64" \
+    ONLY_ACTIVE_ARCH=NO \
+    BUILD_LIBRARY_FOR_DISTRIBUTION=YES \
+    $QUIET_FLAG build &> $QUIET_OUTPUT
+status "iOS Simulator build complete!"
 
-# build the binary framework
+# Set framework paths
+MACOS_FRAMEWORK_PATH="$PWD/DerivedData/Build/Products/Release/CodeLanguages_Container.framework"
+IOS_FRAMEWORK_PATH="$PWD/DerivedData-iOS/Build/Products/Release-iphoneos/CodeLanguages_Container.framework"
+IOS_SIM_FRAMEWORK_PATH="$PWD/DerivedData-Sim/Build/Products/Release-iphonesimulator/CodeLanguages_Container.framework"
+
+# Create xcframework with all platforms
 status "Creating CodeLanguagesContainer.xcframework..."
 xcodebuild \
     -create-xcframework \
-    -framework "$FRAMEWORK_PATH" \
+    -framework "$MACOS_FRAMEWORK_PATH" \
+    -framework "$IOS_FRAMEWORK_PATH" \
+    -framework "$IOS_SIM_FRAMEWORK_PATH" \
     -output "$OUTPUT_PATH" &> $QUIET_OUTPUT
+
+# Clean up iOS DerivedData
+rm -rf "$PWD/DerivedData-iOS"
+rm -rf "$PWD/DerivedData-Sim"
 
 # zip the xcframework
 status "Zipping CodeLanguagesContainer.xcframework..."
@@ -71,7 +154,7 @@ status "CodeLanguagesContainer.xcframework.zip created!"
 # copy language queries to package resources
 # set path variables
 CHECKOUTS_PATH="$PWD/DerivedData/SourcePackages/checkouts"
-RESOURCES_PATH="$PWD/Sources/CodeEditLanguages/Resources"
+RESOURCES_PATH="$PWD/Sources/CodeEditLanguages/Queries"
 
 # remove previous copied files
 status "Copying language queries to package resources..."
@@ -85,16 +168,16 @@ OLD_PWD="$PWD"
 for lang in $LIST ; do
     # determine how many targets a given package has
     cd $lang
-    
+
     # get package info as JSON
     manifest=$(swift package dump-package)
 
     # use jq to get the target path
     targets=$(echo $manifest | jq -r '.targets[] | select(.type != "test") | .path')
-    
+
     # use jq to count number of targets
     count=$(echo $manifest | jq '[.targets[] | select(.type != "test")] | length')
-    
+
     # Determine if target paths are all '.'
     same=1
     for target in $targets; do
@@ -107,7 +190,7 @@ for lang in $LIST ; do
     # loop through targets
     for target in $targets; do
         name=${lang##*/}
-        
+
         # if there is only one target, use name
         # otherwise use target
         if [[ $count -eq 1 || ($count -ne 1 && $same -eq 1) ]]; then
@@ -115,11 +198,11 @@ for lang in $LIST ; do
         else
             mkdir -p $RESOURCES_PATH/$target
         fi
-            
+
         highlights=$( find $lang/$target -type f -name "*.scm" )
         for highlight in $highlights ; do
             highlight_name=${highlight##*/}
-            
+
             # if there is only one target, use name
             # otherwise use target
             if [[ $count -eq 1 || ($count -ne 1 && $same -eq 1) ]]; then
@@ -128,7 +211,7 @@ for lang in $LIST ; do
                 cp -f $highlight $RESOURCES_PATH/$target/$highlight_name
             fi
         done
-        
+
         # If target paths are all '.', break out of loop
         if [[ $same -eq 1 || ($count -ne 1 && $same -eq 1) ]]; then
             break

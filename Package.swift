@@ -5,7 +5,7 @@ import PackageDescription
 
 let package = Package(
     name: "CodeEditLanguages",
-    platforms: [.macOS(.v13)],
+    platforms: [.macOS(.v13), .iOS(.v16)],
     products: [
         .library(
             name: "CodeEditLanguages",
@@ -23,7 +23,7 @@ let package = Package(
             name: "CodeEditLanguages",
             dependencies: ["CodeLanguagesContainer", "SwiftTreeSitter"],
             resources: [
-                .copy("Resources")
+                .copy("Queries")
             ],
             linkerSettings: [.linkedLibrary("c++")]
         ),

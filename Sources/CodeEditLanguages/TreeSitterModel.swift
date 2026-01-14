@@ -44,6 +44,8 @@ public class TreeSitterModel {
             return goModQuery
         case .haskell:
             return haskellQuery
+        case .ini:
+            return iniQuery
         case .html:
             return htmlQuery
         case .java:
@@ -62,6 +64,8 @@ public class TreeSitterModel {
             return kotlinQuery
         case .lua:
             return luaQuery
+        case .make:
+            return makeQuery
         case .markdown:
             return markdownQuery
         case .markdownInline:
@@ -76,8 +80,12 @@ public class TreeSitterModel {
             return nil
         case .php:
             return phpQuery
+        case .properties:
+            return propertiesQuery
         case .python:
             return pythonQuery
+        case .r:
+            return rQuery
         case .regex:
             return regexQuery
         case .ruby:
@@ -98,6 +106,8 @@ public class TreeSitterModel {
             return typescriptQuery
         case .verilog:
             return nil
+        case .xml:
+            return xmlQuery
         case .yaml:
             return yamlQuery
         case .zig:
@@ -162,6 +172,11 @@ public class TreeSitterModel {
         return queryFor(.haskell)
     }()
 
+    /// Query for `INI` files.
+    public private(set) lazy var iniQuery: Query? = {
+        return queryFor(.ini)
+    }()
+
     /// Query for `HTML` files.
     public private(set) lazy var htmlQuery: Query? = {
         return queryFor(.html)
@@ -202,6 +217,11 @@ public class TreeSitterModel {
         return queryFor(.lua)
     }()
 
+    /// Query for `Makefile` files.
+    public private(set) lazy var makeQuery: Query? = {
+        return queryFor(.make)
+    }()
+
     /// Query for `Markdown` files.
     public private(set) lazy var markdownQuery: Query? = {
         return queryFor(.markdown)
@@ -232,9 +252,19 @@ public class TreeSitterModel {
         return queryFor(.php)
     }()
 
+    /// Query for `Properties` files.
+    public private(set) lazy var propertiesQuery: Query? = {
+        return queryFor(.properties)
+    }()
+
     /// Query for `Python` files.
     public private(set) lazy var pythonQuery: Query? = {
         return queryFor(.python)
+    }()
+
+    /// Query for `R` files.
+    public private(set) lazy var rQuery: Query? = {
+        return queryFor(.r)
     }()
 
     /// Query for `Regex` files.
@@ -280,6 +310,11 @@ public class TreeSitterModel {
     /// Query for `Typescript` files.
     public private(set) lazy var typescriptQuery: Query? = {
         return queryFor(.typescript)
+    }()
+
+    /// Query for `XML` files.
+    public private(set) lazy var xmlQuery: Query? = {
+        return queryFor(.xml)
     }()
 
     /// Query for `YAML` files.

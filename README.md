@@ -59,6 +59,7 @@ In order to add support for additional languages we have a complete guide on how
 | [Go](https://github.com/tree-sitter/tree-sitter-go) | ✅ | ✅ |
 | [Haskell](https://github.com/tree-sitter/tree-sitter-haskell) | ✅ | ✅ |
 | [HTML](https://github.com/tree-sitter/tree-sitter-html) | ✅ | ✅ |
+| [INI](https://github.com/justinmk/tree-sitter-ini) | ✅ | ✅ |
 | [Java](https://github.com/tree-sitter/tree-sitter-java) | ✅ | ✅ |
 | [JavaScript/JSX](https://github.com/tree-sitter/tree-sitter-javascript) | ✅ | ✅ |
 | [JSDoc](https://github.com/tree-sitter/tree-sitter-jsdoc) | ✅ | ✅ |
@@ -66,13 +67,16 @@ In order to add support for additional languages we have a complete guide on how
 | [Julia](https://github.com/tree-sitter/tree-sitter-julia) | ✅ | _not available_ |
 | [Kotlin](https://github.com/fwcd/tree-sitter-kotlin) | ✅ | ✅ |
 | [Lua](https://github.com/tree-sitter-grammars/tree-sitter-lua) | ✅ | ✅ |
+| [Makefile](https://github.com/tree-sitter-grammars/tree-sitter-make) | ✅ | ✅ |
 | [Markdown](https://github.com/tree-sitter-grammars/tree-sitter-markdown) | ✅ | ✅ |
 | [Objective C](https://github.com/tree-sitter-grammars/tree-sitter-objc) | ✅ | ✅ |
 | [OCaml](https://github.com/tree-sitter/tree-sitter-ocaml) | ✅ | ✅ |
 | Plain Text | ✅ | _not available_ |
 | [Perl](https://github.com/ganezdragon/tree-sitter-perl) | ✅ | _not available_ |
 | [PHP](https://github.com/tree-sitter/tree-sitter-php) | ✅ | ✅ |
+| [Properties/.env](https://github.com/tree-sitter-grammars/tree-sitter-properties) | ✅ | ✅ |
 | [Python](https://github.com/tree-sitter/tree-sitter-python) | ✅ | ✅ |
+| [R](https://github.com/r-lib/tree-sitter-r) | ✅ | ✅ |
 | [Regex](https://github.com/tree-sitter/tree-sitter-regex) | ✅ | ✅ |
 | [Ruby](https://github.com/mattmassicotte/tree-sitter-ruby) | ✅ | ✅ |
 | [Rust](https://github.com/tree-sitter/tree-sitter-rust) | ✅ | ✅ |
@@ -82,8 +86,27 @@ In order to add support for additional languages we have a complete guide on how
 | [TOML](https://github.com/cengelbart39/tree-sitter-toml/tree/feature/spm) | ✅ | ✅ |
 | [TypeScript/TSX](https://github.com/tree-sitter/tree-sitter-typescript) | ✅ | ✅ |
 | [Verilog](https://github.com/tree-sitter/tree-sitter-verilog) | ✅ | _not available_ |
+| [XML](https://github.com/tree-sitter-grammars/tree-sitter-xml) | ✅ | ✅ |
 | [YAML](https://github.com/tree-sitter-grammars/tree-sitter-yaml.git) | ✅ | ✅ |
 | [Zig](https://github.com/tree-sitter-grammars/tree-sitter-zig.git) | ✅ | ✅ |
+
+## Building the Framework
+
+When adding new languages, you need to rebuild the binary framework using `./build_framework.sh`.
+
+### Troubleshooting
+
+If the build script fails with:
+```
+xcode-select: error: tool 'xcodebuild' requires Xcode, but active developer directory '/Library/Developer/CommandLineTools' is a command line tools instance
+```
+
+Run this command to point to your Xcode installation:
+```bash
+sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+```
+
+Then run `./build_framework.sh` again.
 
 ## Related Repositories
 

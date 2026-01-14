@@ -1,5 +1,5 @@
 {
-  "originHash" : "c940c7467f54711e27ceb0cef308954e1fdbcc20f3dd59d96d6efbe29d7a04ba",
+  "originHash" : "caffc5d1d33c6adda09227d5b8d92c6ab5138ad65deacaecc92b4106ee1e3349",
   "pins" : [
     {
       "identity" : "tree-sitter-agda",
@@ -119,6 +119,15 @@
       }
     },
     {
+      "identity" : "tree-sitter-ini",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/justinmk/tree-sitter-ini",
+      "state" : {
+        "branch" : "master",
+        "revision" : "e4018b5176132b4f3c5d6e61cea383f42288d0f5"
+      }
+    },
+    {
       "identity" : "tree-sitter-java",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/tree-sitter/tree-sitter-java.git",
@@ -182,12 +191,30 @@
       }
     },
     {
+      "identity" : "tree-sitter-make",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/tree-sitter-grammars/tree-sitter-make",
+      "state" : {
+        "branch" : "main",
+        "revision" : "5e9e8f8ff3387b0edcaa90f46ddf3629f4cfeb1d"
+      }
+    },
+    {
       "identity" : "tree-sitter-markdown",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/tree-sitter-grammars/tree-sitter-markdown",
       "state" : {
         "branch" : "split_parser",
         "revision" : "5cdc549ab8f461aff876c5be9741027189299cec"
+      }
+    },
+    {
+      "identity" : "tree-sitter-matlab",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/kkilchrist/tree-sitter-matlab",
+      "state" : {
+        "branch" : "main",
+        "revision" : "272819e380d7044278ad589e8952e47e3275698e"
       }
     },
     {
@@ -227,12 +254,30 @@
       }
     },
     {
+      "identity" : "tree-sitter-properties",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/tree-sitter-grammars/tree-sitter-properties",
+      "state" : {
+        "branch" : "master",
+        "revision" : "6310671b24d4e04b803577b1c675d765cbd5773b"
+      }
+    },
+    {
       "identity" : "tree-sitter-python",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/tree-sitter/tree-sitter-python.git",
       "state" : {
         "branch" : "master",
         "revision" : "4bfdd9033a2225cc95032ce77066b7aeca9e2efc"
+      }
+    },
+    {
+      "identity" : "tree-sitter-r",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/r-lib/tree-sitter-r/",
+      "state" : {
+        "branch" : "main",
+        "revision" : "0e6ef7741712c09dc3ee6e81c42e919820cc65ef"
       }
     },
     {
@@ -314,6 +359,15 @@
       "state" : {
         "branch" : "master",
         "revision" : "902031343056bc0b11f3e47b33f036a9cf59f58d"
+      }
+    },
+    {
+      "identity" : "tree-sitter-xml",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/tree-sitter-grammars/tree-sitter-xml",
+      "state" : {
+        "branch" : "master",
+        "revision" : "863dbc381f44f6c136a399e684383b977bb2beaa"
       }
     },
     {

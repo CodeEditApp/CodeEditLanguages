@@ -81,7 +81,7 @@ public struct CodeLanguage {
 
     internal func queryURL(for highlights: String = "highlights") -> URL? {
         return resourceURL?
-            .appendingPathComponent("Resources/tree-sitter-\(tsName)/\(highlights).scm")
+            .appendingPathComponent("Queries/tree-sitter-\(tsName)/\(highlights).scm")
     }
 
     /// Gets the TSLanguage from `tree-sitter`
@@ -111,6 +111,8 @@ public struct CodeLanguage {
             return tree_sitter_gomod()
         case .haskell:
             return tree_sitter_haskell()
+        case .ini:
+            return tree_sitter_ini()
         case .html:
             return tree_sitter_html()
         case .java:
@@ -129,6 +131,8 @@ public struct CodeLanguage {
             return tree_sitter_kotlin()
         case .lua:
             return tree_sitter_lua()
+        case .make:
+            return tree_sitter_make()
         case .markdown:
             return tree_sitter_markdown()
         case .markdownInline:
@@ -143,8 +147,12 @@ public struct CodeLanguage {
             return tree_sitter_perl()
         case .php:
             return tree_sitter_php()
+        case .properties:
+            return tree_sitter_properties()
         case .python:
             return tree_sitter_python()
+        case .r:
+            return tree_sitter_r()
         case .regex:
             return tree_sitter_regex()
         case .ruby:
@@ -165,6 +173,8 @@ public struct CodeLanguage {
             return tree_sitter_typescript()
         case .verilog:
             return tree_sitter_verilog()
+        case .xml:
+            return tree_sitter_xml()
         case .yaml:
             return tree_sitter_yaml()
         case .zig:
